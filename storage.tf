@@ -104,8 +104,13 @@ resource "aws_db_instance" "replica-database" {
   # RDS copies the source's autoscaling ceiling onto a new replica; without
   # this line the first modification of the replica (a promotion, for one)
   # strips it again.
-  max_allocated_storage           = var.postgresql_max_allocated_storage
-  storage_type                    = var.postgresql_storage_type
+  max_allocated_storage = var.postgresql_max_allocated_storage
+  storage_type          = var.postgresql_storage_type
+  # Needed to grow a gp3 replica to 400 GB or more. Without an explicit value
+  # the AWS provider resends the 3,000 IOPS it has in state, which RDS refuses
+  # at that size (the minimum there is 12,000 IOPS and 500 MiB/s).
+  iops                            = var.postgresql_iops
+  storage_throughput              = var.postgresql_storage_throughput
   instance_class                  = var.postgresql_instance_class
   parameter_group_name            = aws_db_parameter_group.main.name
   db_subnet_group_name            = aws_db_subnet_group.main.name
